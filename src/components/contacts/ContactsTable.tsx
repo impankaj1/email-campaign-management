@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MoreVertical, Trash2, UserX, UserCheck, Mail } from 'lucide-react';
 
 import {
@@ -17,6 +18,7 @@ import {
 } from '../ui/dropdown-menu';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
+import { useConfirmDialog } from '../ui/confirm-dialog';
 import type { Contact } from '../../types/contacts.types';
 import { contactsService } from '../../services/contacts.service';
 import { toast } from 'sonner';
@@ -32,13 +34,11 @@ export const ContactsTable: React.FC<ContactsTableProps> = ({
   organizationId,
   onUpdate,
 }) => {
+  const navigate = useNavigate();
   const [loadingContactId, setLoadingContactId] = useState<string | null>(null);
+  const { confirm, ConfirmDialog } = useConfirmDialog();
 
   const handleDelete = async (contact: Contact) => {
-    if (!confirm(`Are you sure you want to delete ${contact.email}?`)) {
-      return;
-    }
-
     try {
       setLoadingContactId(contact.id);
       await contactsService.deleteContact(organizationId, contact.id);
@@ -51,6 +51,16 @@ export const ContactsTable: React.FC<ContactsTableProps> = ({
     } finally {
       setLoadingContactId(null);
     }
+  };
+
+  const handleDeleteClick = (contact: Contact) => {
+    confirm({
+      title: 'Delete Contact',
+      description: `Are you sure you want to delete ${contact.email}? This action cannot be undone.`,
+      confirmText: 'Delete',
+      variant: 'destructive',
+      onConfirm: () => handleDelete(contact),
+    });
   };
 
   const handleUnsubscribe = async (contact: Contact) => {
@@ -98,8 +108,10 @@ export const ContactsTable: React.FC<ContactsTableProps> = ({
   }
 
   return (
-    <div className='border rounded-lg overflow-hidden'>
-      <Table>
+    <>
+      <ConfirmDialog />
+      <div className='border rounded-lg overflow-hidden'>
+        <Table>
         <TableHeader>
           <TableRow>
             <TableHead>Email</TableHead>
@@ -113,7 +125,11 @@ export const ContactsTable: React.FC<ContactsTableProps> = ({
         </TableHeader>
         <TableBody>
           {contacts.map((contact) => (
-            <TableRow key={contact.id}>
+            <TableRow
+              key={contact.id}
+              className='cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800'
+              onClick={() => navigate(`/contacts/${contact.id}`)}
+            >
               <TableCell className='font-medium'>{contact.email}</TableCell>
               <TableCell>{contact.name || '-'}</TableCell>
               <TableCell>{contact.company || '-'}</TableCell>
@@ -130,7 +146,7 @@ export const ContactsTable: React.FC<ContactsTableProps> = ({
               <TableCell className='text-sm text-slate-600'>
                 {new Date(contact.created_at).toLocaleDateString()}
               </TableCell>
-              <TableCell>
+              <TableCell onClick={(e) => e.stopPropagation()}>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -159,7 +175,7 @@ export const ContactsTable: React.FC<ContactsTableProps> = ({
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem
-                      onClick={() => handleDelete(contact)}
+                      onClick={() => handleDeleteClick(contact)}
                       className='text-red-600'
                     >
                       <Trash2 className='mr-2 h-4 w-4' />
@@ -173,5 +189,6 @@ export const ContactsTable: React.FC<ContactsTableProps> = ({
         </TableBody>
       </Table>
     </div>
+    </>
   );
 };
