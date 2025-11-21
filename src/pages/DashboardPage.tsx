@@ -8,7 +8,14 @@ import {
   CardHeader,
   CardTitle,
 } from '../components/ui/card';
-import { LogOut, Mail, Building2, Calendar } from 'lucide-react';
+import {
+  LogOut,
+  Mail,
+  Building2,
+  Calendar,
+  Users,
+  ListFilter,
+} from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
   const { user, logout } = useAuth();
@@ -35,6 +42,34 @@ export const DashboardPage: React.FC = () => {
           <p className='text-slate-600 dark:text-slate-400'>
             Here's what's happening with your email campaigns today.
           </p>
+        </div>
+
+        {/* Quick Actions */}
+        <div className='grid gap-4 md:grid-cols-3 mb-8'>
+          <Button
+            variant='outline'
+            className='h-24 flex flex-col items-center justify-center gap-2'
+            onClick={() => (window.location.href = '/contacts')}
+          >
+            <Users className='h-6 w-6' />
+            <span>Manage Contacts</span>
+          </Button>
+          <Button
+            variant='outline'
+            className='h-24 flex flex-col items-center justify-center gap-2'
+            onClick={() => (window.location.href = '/contacts/lists')}
+          >
+            <ListFilter className='h-6 w-6' />
+            <span>Contact Lists</span>
+          </Button>
+          <Button
+            variant='outline'
+            className='h-24 flex flex-col items-center justify-center gap-2'
+            disabled
+          >
+            <Mail className='h-6 w-6' />
+            <span>Create Campaign</span>
+          </Button>
         </div>
 
         <div className='grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8'>
