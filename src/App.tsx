@@ -9,6 +9,8 @@ import { ContactsPage } from './pages/ContactsPage';
 import { ContactListsPage } from './pages/ContactListsPage';
 import { ContactDetailPage } from './pages/ContactDetailPage';
 import { ListDetailPage } from './pages/ListDetailPage';
+import { CampaignsPage } from './pages/CampaignsPage';
+import { CampaignDetailPage } from './pages/CampaignDetailPage';
 import './App.css';
 
 function App() {
@@ -37,6 +39,11 @@ function App() {
                     <Route
                       path='/contacts/lists/:listId'
                       element={<ListDetailPage />}
+                    />
+                    <Route path='/campaigns' element={<CampaignsPage />} />
+                    <Route
+                      path='/campaigns/:campaignId'
+                      element={<CampaignDetailPage />}
                     />
                     <Route
                       path='/'
