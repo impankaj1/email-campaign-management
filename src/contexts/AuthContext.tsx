@@ -1,11 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../services/auth.service';
+import { organizationService } from '../services/organization.service';
 import type { UserResponse } from '../types/auth.types';
 import { toast } from 'sonner';
 
 interface AuthContextType {
   user: UserResponse | null;
+  organizationId: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
@@ -24,8 +26,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [user, setUser] = useState<UserResponse | null>(null);
+  const [organizationId, setOrganizationId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
+
+  const fetchOrganization = async () => {
+    try {
+      const organizations = await organizationService.getMyOrganizations();
+      if (organizations.length > 0) {
+        setOrganizationId(organizations[0].id);
+      } else {
+        setOrganizationId(null);
+      }
+    } catch (error) {
+      console.error('Failed to fetch organizations:', error);
+      setOrganizationId(null);
+    }
+  };
 
   useEffect(() => {
     // Check if user is already logged in
@@ -38,10 +55,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           // Verify token is still valid by fetching current user
           const currentUser = await authService.getCurrentUser();
           setUser(currentUser);
+          // Fetch organization
+          await fetchOrganization();
         } catch (error) {
           // Token is invalid, clear storage
           authService.logout();
           setUser(null);
+          setOrganizationId(null);
         }
       }
       setIsLoading(false);
@@ -58,6 +78,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       // Fetch user data after login
       const userData = await authService.getCurrentUser();
       setUser(userData);
+
+      // Fetch organization
+      await fetchOrganization();
 
       toast.success('Login successful!');
       navigate('/dashboard');
@@ -89,6 +112,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
       setUser(response.user);
 
+      // If organization was created during signup, use it
+      if (response.organization && response.organization.id) {
+        setOrganizationId(response.organization.id);
+      } else {
+        // Otherwise fetch organizations
+        await fetchOrganization();
+      }
+
       toast.success('Account created successfully!');
       navigate('/dashboard');
     } catch (error: any) {
@@ -104,6 +135,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const logout = () => {
     authService.logout();
     setUser(null);
+    setOrganizationId(null);
     toast.success('Logged out successfully');
     navigate('/login');
   };
@@ -112,6 +144,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     <AuthContext.Provider
       value={{
         user,
+        organizationId,
         isAuthenticated: !!user,
         isLoading,
         login,
