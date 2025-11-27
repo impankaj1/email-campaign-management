@@ -16,6 +16,7 @@ import {
 } from '../ui/form';
 import { Input } from '../ui/input';
 import { useAuth } from '../../contexts/AuthContext';
+import { toast } from 'sonner';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -41,7 +42,8 @@ export const LoginForm: React.FC = () => {
     try {
       setIsLoading(true);
       await login(data.email, data.password);
-    } catch (error) {
+    } catch (error: any) {
+      toast.error(error.message);
       // Error is handled in AuthContext
     } finally {
       setIsLoading(false);
@@ -93,6 +95,7 @@ export const LoginForm: React.FC = () => {
                     disabled={isLoading}
                   />
                   <Eye
+                    size={14}
                     className='absolute cursor-pointer right-2 top-2 text-gray-400'
                     onClick={() => handleInputTypeChange(inputType)}
                   />

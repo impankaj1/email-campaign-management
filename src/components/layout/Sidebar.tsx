@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { Home, Users, List, Mail, Settings } from 'lucide-react';
 
 interface SidebarProps {
@@ -7,10 +7,18 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
+  const location = useLocation();
+  
+  // Check if we're on a contact detail page or contacts list page
+  const isContactsActive = () => {
+    const path = location.pathname;
+    return path === '/contacts' || (path.startsWith('/contacts/') && !path.startsWith('/contacts/lists'));
+  };
+
   return (
     <nav className='flex flex-col gap-1 p-4'>
       <NavLink
-        to="/dashboard"
+        to='/dashboard'
         onClick={onNavigate}
         className={({ isActive }) =>
           `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
@@ -25,12 +33,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
       </NavLink>
 
       <NavLink
-        to="/contacts"
-        end
+        to='/contacts'
         onClick={onNavigate}
-        className={({ isActive }) =>
+        className={() =>
           `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
-            isActive
+            isContactsActive()
               ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
               : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
           }`
@@ -41,7 +48,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
       </NavLink>
 
       <NavLink
-        to="/contacts/lists"
+        to='/contacts/lists'
         onClick={onNavigate}
         className={({ isActive }) =>
           `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
@@ -56,7 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
       </NavLink>
 
       <NavLink
-        to="/campaigns"
+        to='/campaigns'
         onClick={onNavigate}
         className={({ isActive }) =>
           `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
@@ -70,13 +77,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
         <span>Campaigns</span>
       </NavLink>
 
-      <div
-        className='flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 dark:text-slate-600 cursor-not-allowed'
-        title='Coming soon'
+      <NavLink
+        to='/organization'
+        onClick={onNavigate}
+        className={({ isActive }) =>
+          `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
+            isActive
+              ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+              : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+          }`
+        }
       >
         <Settings className='h-5 w-5' />
-        <span>Settings</span>
-      </div>
+        <span>Organization</span>
+      </NavLink>
     </nav>
   );
 };

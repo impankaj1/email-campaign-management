@@ -5,6 +5,7 @@ import {
   Users as UsersIcon,
   ListFilter,
   TrendingUp,
+  Upload,
 } from 'lucide-react';
 
 import { Button } from '../components/ui/button';
@@ -18,6 +19,7 @@ import {
 } from '../components/ui/card';
 
 import { AddContactDialog } from '../components/contacts/AddContactDialog';
+import { BulkUploadDialog } from '../components/contacts/BulkUploadDialog';
 import { ContactsTable } from '../components/contacts/ContactsTable';
 import { contactsService } from '../services/contacts.service';
 import type { Contact, ContactStats } from '../types/contacts.types';
@@ -81,16 +83,28 @@ export const ContactsPage: React.FC = () => {
             Manage your email campaign contacts
           </p>
         </div>
-        <AddContactDialog
-          organizationId={organizationId || ''}
-          onSuccess={fetchContacts}
-          trigger={
-            <Button disabled={!organizationId}>
-              <Plus className='mr-2 h-4 w-4' />
-              Add Contact
-            </Button>
-          }
-        />
+        <div className='flex gap-2'>
+          <BulkUploadDialog
+            organizationId={organizationId || ''}
+            onSuccess={fetchContacts}
+            trigger={
+              <Button variant='outline' disabled={!organizationId}>
+                <Upload className='mr-2 h-4 w-4' />
+                Bulk Upload
+              </Button>
+            }
+          />
+          <AddContactDialog
+            organizationId={organizationId || ''}
+            onSuccess={fetchContacts}
+            trigger={
+              <Button disabled={!organizationId}>
+                <Plus className='mr-2 h-4 w-4' />
+                Add Contact
+              </Button>
+            }
+          />
+        </div>
       </div>
 
       {/* Stats Cards */}

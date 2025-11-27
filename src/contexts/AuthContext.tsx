@@ -111,7 +111,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       );
 
       setUser(response.user);
-      
+
       // If organization was created during signup, use it
       if (response.organization && response.organization.id) {
         setOrganizationId(response.organization.id);
