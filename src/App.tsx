@@ -12,6 +12,7 @@ import { ListDetailPage } from './pages/ListDetailPage';
 import { CampaignsPage } from './pages/CampaignsPage';
 import { CampaignDetailPage } from './pages/CampaignDetailPage';
 import { OrganizationSettingsPage } from './pages/OrganizationSettingsPage';
+import { DomainDetailsPage } from './pages/DomainDetailsPage';
 import './App.css';
 
 function App() {
@@ -49,6 +50,10 @@ function App() {
                     <Route
                       path='/organization'
                       element={<OrganizationSettingsPage />}
+                    />
+                    <Route
+                      path='/organization/domains/:domainId'
+                      element={<DomainDetailsPage />}
                     />
                     <Route
                       path='/'
